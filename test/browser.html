@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>bjd browser test</title></head>
+<body><pre id="out">running</pre>
+<script src="../dist/bjdata.min.js"></script>
+<script type="module">
+import * as esm from '../dist/bjdata.mjs';
+const out = [];
+const check = (name, ok) => out.push((ok ? 'ok   ' : 'FAIL ') + name);
+for (const [label, b] of [['global', window.bjdata], ['esm', esm]]) {
+    const v = { a: [1, 2, { b: 'héllo' }], t: new Float64Array([Math.PI, -1]), i: new BigInt64Array([BigInt(-3)]),
+        nd: { _ArrayType_: 'uint16', _ArraySize_: [2, 2], _ArrayData_: new Uint16Array([1, 2, 3, 4]) } };
+    const bytes = b.dumpb(v, { count: true });
+    const r = b.loadb(bytes);
+    check(label + ' round trip', JSON.stringify(r, (k, x) => typeof x === 'bigint' ? String(x) : ArrayBuffer.isView(x) ? Array.from(x, String) : x)
+        === JSON.stringify(v, (k, x) => typeof x === 'bigint' ? String(x) : ArrayBuffer.isView(x) ? Array.from(x, String) : x));
+    check(label + ' legacy decode', b.decode(bytes)[1] === bytes.length);
+    const recs = [{ x: 1, s: 'a' }, { x: 2, s: 'b' }, { x: 3, s: 'a' }, { x: 4, s: 'a' }];
+    check(label + ' soa', JSON.stringify(b.loadb(b.dumpb(recs, { soa: 'col' }))) === JSON.stringify(recs));
+    let err = '';
+    try { b.loadb(new Uint8Array([0x5b, 0x24, 0x53, 0x23, 0x55, 1])); } catch (e) { err = e.name; }
+    check(label + ' error', err === 'BJDataError');
+    check(label + ' ArrayBuffer input', b.loadb(bytes.buffer).a[2].b === 'héllo');
+}
+document.getElementById('out').textContent = out.join('\n') + '\nDONE';
+</script></body></html>

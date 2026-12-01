@@ -1,0 +1,69 @@
+name: Test BJData
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        node-version: [ "12", "14", "16", "18", "20", "22" ]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Set up Python (interoperability with pybj)
+        if: matrix.node-version == '20'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Interoperability with pybj
+        if: matrix.node-version == '20'
+        run: |
+          pip install numpy "bjdata>=0.6.8"
+          sh test/interop/run.sh
+      - name: Install the packed package as users do, then load it
+        run: |
+          npm pack
+          mkdir "$RUNNER_TEMP/user" && cd "$RUNNER_TEMP/user"
+          npm init -y > /dev/null
+          npm install "$GITHUB_WORKSPACE"/bjd-*.tgz
+          node -e "const b = require('bjd'); const x = b.loadb(b.dumpb({a: [1, 2.5, 'x']})); if (JSON.stringify(x) !== '{\"a\":[1,2.5,\"x\"]}') process.exit(1); console.log('bjd', b.version || '', 'ok')"
+
+  deploy:
+    runs-on: ubuntu-22.04
+    needs: test
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Install dependencies and build
+        run: |
+          npm ci
+          npm run build
+      - name: Check If the Version Exists on npm
+        id: perform_npm_upload_check
+        shell: bash
+        run: |
+          $GITHUB_WORKSPACE/.github/check-npm-upload.sh
+      - name: Upload package to npm
+        if: ${{ github.actor == 'fangq' && steps.perform_npm_upload_check.outputs.perform_npm_upload == 1 && github.event_name != 'pull_request' }}
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

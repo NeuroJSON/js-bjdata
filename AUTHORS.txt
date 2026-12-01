@@ -1,4 +1,4 @@
-JSData is written by Qianqian Fang as part of the US National
+bjd (js-bjdata) is written by Qianqian Fang as part of the US National
 Insitute of Health (NIH) funded NeuroJData project (U24-NS124027).
 
 Qianqian is currently an Associate Professor in the 

@@ -1,16 +1,40 @@
 {
   "name": "bjd",
-  "version": "0.3.2",
-  "description": "js-bjata is a lightweight Binary JData (BJData) encoder and decoder for JavaScript and NodeJS",
-  "main": "bjdata.js",
-  "directories": {
-    "test": "test"
+  "version": "1.0.0",
+  "description": "A fast, dependency-free Binary JData (BJData) encoder and decoder for browsers and Node.js: typed and N-D arrays, structure-of-arrays, extensions",
+  "main": "dist/bjdata.cjs",
+  "module": "dist/bjdata.mjs",
+  "types": "dist/types/index.d.ts",
+  "unpkg": "dist/bjdata.min.js",
+  "jsdelivr": "dist/bjdata.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/bjdata.mjs",
+      "require": "./dist/bjdata.cjs"
+    },
+    "./bjdata.js": "./bjdata.js",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
-  "dependencies": {
-    "buffer": "^2.8.3"
+  "files": [
+    "dist",
+    "src",
+    "bjdata.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE.txt",
+    "AUTHORS.txt"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=12"
   },
   "scripts": {
-    "test": "tape test/*.js"
+    "build": "node build.js",
+    "test": "node test/run.js",
+    "test:interop": "sh test/interop/run.sh",
+    "prepublishOnly": "node build.js && node test/run.js"
   },
   "repository": {
     "type": "git",
@@ -21,8 +45,11 @@
   "bugs": {
     "url": "https://github.com/NeuroJSON/js-bjdata/issues"
   },
-  "homepage": "http://neurojson.org",
-  "devDependencies": {},
+  "homepage": "https://neurojson.org/bjdata",
+  "devDependencies": {
+    "esbuild": "^0.17.19",
+    "typescript": "^4.9.5"
+  },
   "keywords": [
     "JSON",
     "JData",
@@ -40,6 +67,10 @@
     "JNIfTI",
     "JSNIRF",
     "BJD",
-    "UBJ"
+    "UBJ",
+    "typed array",
+    "ndarray",
+    "structure of arrays",
+    "browser"
   ]
 }
