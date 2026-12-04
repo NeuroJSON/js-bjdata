@@ -6,7 +6,7 @@
 
 import {
     FIXED_SIZE, INT_MARKERS, JDATA_TYPE, HOST_LITTLE, HighPrec, Extension, BJDataError,
-    read64, halfToFloat, utf8Decode, asBytes, typedArrayOf, shortAscii
+    read64, halfToFloat, utf8Decode, asBytes, typedArrayOf, shortAscii, FLOAT16
 } from './types';
 
 export interface DecodeOptions {
@@ -541,7 +541,7 @@ export class Decoder {
             return utf8Decode(b, at, at + nbytes);
         }
         if (t === 'h') {
-            const out = new Float32Array(count);
+            const out = new (FLOAT16 || Float32Array)(count);
             const v = this.v, le = this.little;
             for (let k = 0; k < count; k++) {
                 out[k] = halfToFloat(v.getUint16(at + 2 * k, le));

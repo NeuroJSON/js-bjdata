@@ -513,7 +513,11 @@ export class Encoder {
             if (keys.some((k) => ['_ArrayType_', '_ArraySize_', '_ArrayData_', '_ArrayOrder_'].indexOf(k) < 0)) {
                 return false;
             }
-            const m = MARKER_OF_TYPE[String(x._ArrayType_).toLowerCase()];
+            const jt = String(x._ArrayType_).toLowerCase();
+            if (jt === 'logical' || jt === 'bool' || jt === 'boolean') {
+                return false;       // (BJData has no typed booleans: the annotation keeps the type)
+            }
+            const m = MARKER_OF_TYPE[jt];
             const dims = Array.from(x._ArraySize_ as ArrayLike<any>, Number);
             const data = x._ArrayData_;
             if (!m || !(isTypedArray(data) || Array.isArray(data))) {

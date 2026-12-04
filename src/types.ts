@@ -29,7 +29,11 @@ export const MARKER_OF_TYPE: { [name: string]: string } = {
 export type TypedArray = Int8Array | Uint8Array | Uint8ClampedArray | Int16Array | Uint16Array | Int32Array
     | Uint32Array | Float32Array | Float64Array | BigInt64Array | BigUint64Array;
 
-/** The typed-array constructor that holds each marker's values (half precision: Float32Array). */
+/** Float16Array where the runtime has one (ES2025), else undefined. */
+export const FLOAT16: any = typeof (globalThis as any).Float16Array !== 'undefined' ? (globalThis as any).Float16Array : undefined;
+
+/** The typed-array constructor that holds each marker's values (half precision: Float16Array
+ * where the runtime has one, else Float32Array). */
 export function typedArrayOf(marker: string): any {
     switch (marker) {
         case 'i': return Int8Array;
@@ -40,7 +44,8 @@ export function typedArrayOf(marker: string): any {
         case 'm': return Uint32Array;
         case 'L': return typeof BigInt64Array !== 'undefined' ? BigInt64Array : null;
         case 'M': return typeof BigUint64Array !== 'undefined' ? BigUint64Array : null;
-        case 'h': case 'd': return Float32Array;
+        case 'h': return FLOAT16 || Float32Array;
+        case 'd': return Float32Array;
         case 'D': return Float64Array;
     }
     return null;
